@@ -1,0 +1,186 @@
+import {
+  LayoutDashboard,
+  Package,
+  Users,
+  Truck,
+  Warehouse,
+  Boxes,
+  ShoppingCart,
+  Receipt,
+  ClipboardList,
+  FileCheck2,
+  BookOpen,
+  Scale,
+  Landmark,
+  UserCheck,
+  CalendarClock,
+  Wallet,
+  BarChart3,
+  Settings,
+} from 'lucide-react';
+import { PERMISSIONS } from './permissions';
+
+export const NAV_SECTIONS = [
+  {
+    key: 'overview',
+    labelKey: 'nav.sections.overview',
+    items: [
+      {
+        key: 'dashboard',
+        labelKey: 'nav.dashboard',
+        path: '/dashboard',
+        icon: LayoutDashboard,
+        permission: PERMISSIONS.DASHBOARD_READ,
+      },
+    ],
+  },
+  {
+    key: 'master',
+    labelKey: 'nav.sections.master',
+    items: [
+      {
+        key: 'products',
+        labelKey: 'nav.products',
+        path: '/master/products',
+        icon: Package,
+        permission: PERMISSIONS.MASTER_READ,
+      },
+      {
+        key: 'customers',
+        labelKey: 'nav.customers',
+        path: '/master/customers',
+        icon: Users,
+        permission: PERMISSIONS.MASTER_READ,
+      },
+      {
+        key: 'suppliers',
+        labelKey: 'nav.suppliers',
+        path: '/master/suppliers',
+        icon: Truck,
+        permission: PERMISSIONS.MASTER_READ,
+      },
+      {
+        key: 'warehouses',
+        labelKey: 'nav.warehouses',
+        path: '/master/warehouses',
+        icon: Warehouse,
+        permission: PERMISSIONS.MASTER_READ,
+      },
+    ],
+  },
+  {
+    key: 'operations',
+    labelKey: 'nav.sections.operations',
+    items: [
+      {
+        key: 'inventory',
+        labelKey: 'nav.inventory',
+        path: '/inventory',
+        icon: Boxes,
+        permission: PERMISSIONS.INVENTORY_READ,
+      },
+      {
+        key: 'salesOrders',
+        labelKey: 'nav.salesOrders',
+        path: '/sales/orders',
+        icon: ShoppingCart,
+        permission: PERMISSIONS.SALES_READ,
+      },
+      {
+        key: 'salesInvoices',
+        labelKey: 'nav.salesInvoices',
+        path: '/sales/invoices',
+        icon: Receipt,
+        permission: PERMISSIONS.SALES_READ,
+      },
+      {
+        key: 'purchaseOrders',
+        labelKey: 'nav.purchaseOrders',
+        path: '/purchasing/orders',
+        icon: ClipboardList,
+        permission: PERMISSIONS.PURCHASING_READ,
+      },
+      {
+        key: 'purchasingBills',
+        labelKey: 'nav.purchasingBills',
+        path: '/purchasing/bills',
+        icon: FileCheck2,
+        permission: PERMISSIONS.PURCHASING_READ,
+      },
+    ],
+  },
+  {
+    key: 'finance',
+    labelKey: 'nav.sections.finance',
+    items: [
+      {
+        key: 'accounts',
+        labelKey: 'nav.accounts',
+        path: '/finance/accounts',
+        icon: BookOpen,
+        permission: PERMISSIONS.FINANCE_READ,
+      },
+      {
+        key: 'journals',
+        labelKey: 'nav.journals',
+        path: '/finance/journals',
+        icon: Scale,
+        permission: PERMISSIONS.FINANCE_READ,
+      },
+      {
+        key: 'ledger',
+        labelKey: 'nav.ledger',
+        path: '/finance/ledger',
+        icon: Landmark,
+        permission: PERMISSIONS.FINANCE_READ,
+      },
+    ],
+  },
+  {
+    key: 'hr',
+    labelKey: 'nav.sections.hr',
+    items: [
+      {
+        key: 'employees',
+        labelKey: 'nav.employees',
+        path: '/hr/employees',
+        icon: UserCheck,
+        permission: PERMISSIONS.HR_READ,
+      },
+      {
+        key: 'attendance',
+        labelKey: 'nav.attendance',
+        path: '/hr/attendance',
+        icon: CalendarClock,
+        permission: PERMISSIONS.HR_READ,
+      },
+      {
+        key: 'payroll',
+        labelKey: 'nav.payroll',
+        path: '/hr/payroll',
+        icon: Wallet,
+        permission: PERMISSIONS.HR_READ,
+      },
+    ],
+  },
+  {
+    key: 'analytics',
+    labelKey: 'nav.sections.analytics',
+    items: [
+      {
+        key: 'reports',
+        labelKey: 'nav.reports',
+        path: '/reports',
+        icon: BarChart3,
+        permission: PERMISSIONS.REPORTS_READ,
+      },
+      {
+        key: 'settings',
+        labelKey: 'nav.settings',
+        path: '/settings',
+        icon: Settings,
+        permission: PERMISSIONS.SETTINGS_READ,
+      },
+    ],
+  },
+];

@@ -1,0 +1,63 @@
+import { describe, expect, it, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { queryClient } from '@/lib/queryClient';
+import { hasPermission, PERMISSIONS } from '@/config/permissions';
+import { translate } from '@/i18n';
+import { formatCurrency } from '@/lib/formatters';
+import { useUiStore } from '@/stores/uiStore';
+import { useAuthStore } from '@/features/auth/stores/authStore';
+import LoginPage from '@/features/auth/pages/LoginPage';
+
+function renderWithProviders(ui) {
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <MemoryRouter>{ui}</MemoryRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+describe('NEXORA ERP Core', () => {
+  beforeEach(() => {
+    useUiStore.getState().setLanguage('id');
+    useAuthStore.getState().clearAuth();
+  });
+
+  it('defaults to Bahasa Indonesia and switches cleanly to English', () => {
+    expect(translate('id', 'nav.dashboard')).toBe('Dasbor Eksekutif');
+    expect(translate('en', 'nav.dashboard')).toBe('Executive Dashboard');
+    expect(translate('id', 'common.showingRange', { from: 1, to: 10, total: 50 })).toBe(
+      'Menampilkan 1-10 dari 50 data'
+    );
+  });
+
+  it('enforces RBAC permissions correctly', () => {
+    const superAdmin = { role: 'SUPER_ADMIN', permissions: [] };
+    const financeUser = {
+      role: 'FINANCE',
+      permissions: [PERMISSIONS.DASHBOARD_READ, PERMISSIONS.FINANCE_READ],
+    };
+
+    expect(hasPermission(superAdmin, PERMISSIONS.SETTINGS_WRITE)).toBe(true);
+    expect(hasPermission(financeUser, PERMISSIONS.FINANCE_READ)).toBe(true);
+    expect(hasPermission(financeUser, PERMISSIONS.HR_WRITE)).toBe(false);
+    expect(hasPermission(null, PERMISSIONS.DASHBOARD_READ)).toBe(false);
+  });
+
+  it('formats IDR currency properly', () => {
+    const formatted = formatCurrency(1500000, 'id', 'IDR');
+    expect(formatted).toContain('1.500.000');
+  });
+
+  it('renders LoginPage in Bahasa Indonesia and validates required fields', async () => {
+    renderWithProviders(<LoginPage />);
+    expect(screen.getByText('Selamat Datang di NEXORA ERP')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Masuk ke Sistem' }));
+    expect(await screen.findByText('Field ini wajib diisi')).toBeInTheDocument();
+  });
+});
