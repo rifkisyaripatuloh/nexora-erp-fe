@@ -145,6 +145,67 @@
   animation: fill-rail 3.4s linear forwards;
 }
 
+.animate-fill-story {
+  transform-origin: left center;
+  animation: fill-rail 5.8s linear forwards;
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq-1 {
+  animation: eq-bar 0.55s ease-in-out infinite;
+}
+.animate-eq-2 {
+  animation: eq-bar 0.42s ease-in-out infinite 0.1s;
+}
+.animate-eq-3 {
+  animation: eq-bar 0.62s ease-in-out infinite 0.2s;
+}
+.animate-eq-4 {
+  animation: eq-bar 0.48s ease-in-out infinite 0.15s;
+}
+
+@keyframes stamp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) rotate(-10deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+.animate-stamp-pop {
+  animation: stamp-pop 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+@keyframes bubble-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-bubble-enter {
+  animation: bubble-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .flow-dash,
@@ -156,7 +217,14 @@
   .animate-reveal-up,
   .animate-reveal-scale,
   .animate-bar-grow,
-  .animate-fill-rail {
+  .animate-fill-rail,
+  .animate-fill-story,
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3,
+  .animate-eq-4,
+  .animate-stamp-pop,
+  .animate-bubble-enter {
     animation: none !important;
   }
   .preloader-exit {

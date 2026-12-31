@@ -63,12 +63,20 @@ describe('NEXORA ERP Core', () => {
     expect(await screen.findByText('Field ini wajib diisi')).toBeInTheDocument();
   });
 
-  it('renders ErpFlowShowcase and allows switching animated stages', () => {
+  it('renders ErpFlowShowcase scenario story, switches scenes, and toggles sound', () => {
     renderWithProviders(<ErpFlowShowcase />);
-    expect(screen.getAllByText('Data Master').length).toBeGreaterThan(0);
+    expect(screen.getByText('EP. 01 // DRAMA KANTOR 16:45')).toBeInTheDocument();
+    expect(screen.getByText('Budi')).toBeInTheDocument();
     expect(screen.getByText('Satu Sumber Kebenaran Data')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Keuangan/i }));
+    // Toggle voice/sound button safely in jsdom
+    const soundBtn = screen.getByRole('button', { name: /Putar Suara/i });
+    fireEvent.click(soundBtn);
+    expect(screen.getByRole('button', { name: /Suara Aktif/i })).toBeInTheDocument();
+
+    // Switch to Keuangan scene
+    fireEvent.click(screen.getByRole('button', { name: /05 Keuangan/i }));
+    expect(screen.getByText('Siti')).toBeInTheDocument();
     expect(screen.getByText('Pembukuan Double-Entry Terkunci')).toBeInTheDocument();
   });
 
