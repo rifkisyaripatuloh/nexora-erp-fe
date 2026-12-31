@@ -1,11 +1,12 @@
-// Studio neural voice player (local MP3 in /audio/story/) + crisp Web Audio API SFX.
-// Falls back to Web Speech API only if an audio file fails to load (e.g. missing asset).
-// Safely no-ops in environments without audio support (SSR / jsdom tests).
+// Gapless per-segment studio neural MP3 player + subtle Web Audio API SFX.
+// Each phrase segment plays its own expressive MP3 clip (/audio/story/{lang}-{sceneId}-{idx}.mp3)
+// so intonation, emotion, facial expression, and text highlight stay 100% millisecond-synced.
 
 let audioCtx = null;
 let activeAudio = null;
 let activeRunId = 0;
 let activePauseTimer = null;
+const preloadedMap = new Map();
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
@@ -33,7 +34,7 @@ export function playTone({
   endFrequency = null,
   duration = 0.08,
   type = 'sine',
-  volume = 0.05,
+  volume = 0.04,
   delay = 0,
 } = {}) {
   const ctx = getAudioContext();
@@ -70,42 +71,51 @@ export function playTone({
 export function playEmotionCue(emotion = 'calm') {
   switch (emotion) {
     case 'urgent':
-      playTone({ frequency: 540, endFrequency: 640, duration: 0.08, type: 'triangle', volume: 0.04, delay: 0 });
-      playTone({ frequency: 680, endFrequency: 780, duration: 0.09, type: 'triangle', volume: 0.036, delay: 0.09 });
+      playTone({ frequency: 540, endFrequency: 640, duration: 0.075, type: 'triangle', volume: 0.032, delay: 0 });
+      playTone({ frequency: 680, endFrequency: 780, duration: 0.085, type: 'triangle', volume: 0.03, delay: 0.08 });
       break;
     case 'excited':
     case 'proud':
-      playTone({ frequency: 523.25, duration: 0.1, type: 'triangle', volume: 0.036, delay: 0 });
-      playTone({ frequency: 659.25, duration: 0.1, type: 'triangle', volume: 0.036, delay: 0.07 });
-      playTone({ frequency: 783.99, duration: 0.16, type: 'triangle', volume: 0.04, delay: 0.14 });
+      playTone({ frequency: 523.25, duration: 0.09, type: 'triangle', volume: 0.028, delay: 0 });
+      playTone({ frequency: 659.25, duration: 0.09, type: 'triangle', volume: 0.028, delay: 0.06 });
+      playTone({ frequency: 783.99, duration: 0.14, type: 'triangle', volume: 0.032, delay: 0.12 });
       break;
     case 'clever':
-      playTone({ frequency: 440, endFrequency: 660, duration: 0.09, type: 'sine', volume: 0.035, delay: 0 });
+      playTone({ frequency: 440, endFrequency: 660, duration: 0.085, type: 'sine', volume: 0.028, delay: 0 });
       break;
     case 'confident':
-      playTone({ frequency: 392, duration: 0.09, type: 'triangle', volume: 0.032, delay: 0 });
-      playTone({ frequency: 523.25, duration: 0.14, type: 'triangle', volume: 0.034, delay: 0.07 });
+      playTone({ frequency: 392, duration: 0.08, type: 'triangle', volume: 0.026, delay: 0 });
+      playTone({ frequency: 523.25, duration: 0.12, type: 'triangle', volume: 0.028, delay: 0.06 });
       break;
     case 'relieved':
-      playTone({ frequency: 493.88, duration: 0.12, type: 'sine', volume: 0.03, delay: 0 });
-      playTone({ frequency: 659.25, duration: 0.2, type: 'sine', volume: 0.034, delay: 0.09 });
+      playTone({ frequency: 493.88, duration: 0.11, type: 'sine', volume: 0.025, delay: 0 });
+      playTone({ frequency: 659.25, duration: 0.18, type: 'sine', volume: 0.028, delay: 0.08 });
       break;
     default:
-      playTone({ frequency: 460, endFrequency: 560, duration: 0.07, type: 'sine', volume: 0.028 });
+      playTone({ frequency: 460, endFrequency: 560, duration: 0.065, type: 'sine', volume: 0.022 });
   }
 }
 
-export function playPop() {
-  playTone({ frequency: 420, endFrequency: 620, duration: 0.075, type: 'triangle', volume: 0.03 });
-}
-
 export function playStamp() {
-  playTone({ frequency: 587.33, duration: 0.12, type: 'triangle', volume: 0.035, delay: 0 });
-  playTone({ frequency: 880, duration: 0.18, type: 'triangle', volume: 0.032, delay: 0.07 });
+  playTone({ frequency: 587.33, duration: 0.1, type: 'triangle', volume: 0.028, delay: 0 });
+  playTone({ frequency: 880, duration: 0.16, type: 'triangle', volume: 0.026, delay: 0.065 });
 }
 
 export function playWhoosh() {
-  playTone({ frequency: 240, endFrequency: 460, duration: 0.12, type: 'sine', volume: 0.022 });
+  playTone({ frequency: 240, endFrequency: 460, duration: 0.11, type: 'sine', volume: 0.02 });
+}
+
+export function preloadSceneAudio(sceneId, language = 'id', segmentCount = 3) {
+  if (typeof window === 'undefined' || typeof window.Audio !== 'function' || !sceneId) return;
+  const langPrefix = language === 'en' ? 'en' : 'id';
+  for (let i = 0; i < segmentCount; i += 1) {
+    const src = `/audio/story/${langPrefix}-${sceneId}-${i}.mp3`;
+    if (!preloadedMap.has(src)) {
+      const audio = new window.Audio(src);
+      audio.preload = 'auto';
+      preloadedMap.set(src, audio);
+    }
+  }
 }
 
 export function stopSpeaking() {
@@ -118,7 +128,6 @@ export function stopSpeaking() {
     try {
       activeAudio.pause();
       activeAudio.currentTime = 0;
-      activeAudio.src = '';
     } catch {
       // Ignore cleanup errors
     }
@@ -131,87 +140,6 @@ export function stopSpeaking() {
       // Ignore cancel quirks
     }
   }
-}
-
-// Compute weighted segment boundaries by character length so phrase highlights track natural speech timing.
-function computeSegmentBounds(segments) {
-  const weights = segments.map((s) => Math.max(6, (s.spoken || s.text || '').length));
-  const total = weights.reduce((a, b) => a + b, 0);
-  let cursor = 0;
-  return weights.map((w) => {
-    const start = cursor / total;
-    cursor += w;
-    return { start, end: cursor / total };
-  });
-}
-
-function playNeuralAudioClip({
-  sceneId,
-  language,
-  segments,
-  onSegmentStart,
-  onSpeakingChange,
-  onComplete,
-  onFallback,
-}) {
-  if (typeof window === 'undefined' || typeof window.Audio !== 'function') {
-    onFallback?.();
-    return false;
-  }
-
-  const runId = activeRunId;
-  const langPrefix = language === 'en' ? 'en' : 'id';
-  const src = `/audio/story/${langPrefix}-${sceneId}.mp3`;
-  const bounds = computeSegmentBounds(segments);
-  let lastSegIdx = -1;
-
-  const audio = new window.Audio(src);
-  audio.preload = 'auto';
-  audio.volume = 0.98;
-  activeAudio = audio;
-
-  const notifySegment = () => {
-    if (runId !== activeRunId || !audio.duration || Number.isNaN(audio.duration)) return;
-    const ratio = Math.min(0.999, Math.max(0, audio.currentTime / audio.duration));
-    const idx = bounds.findIndex((b) => ratio >= b.start && ratio <= b.end);
-    const resolvedIdx = idx >= 0 ? idx : bounds.length - 1;
-    if (resolvedIdx !== lastSegIdx) {
-      lastSegIdx = resolvedIdx;
-      onSegmentStart?.(resolvedIdx, segments[resolvedIdx]);
-    }
-  };
-
-  audio.addEventListener('timeupdate', notifySegment);
-  audio.addEventListener('playing', () => {
-    if (runId !== activeRunId) return;
-    onSpeakingChange?.(true);
-    if (lastSegIdx === -1) {
-      lastSegIdx = 0;
-      onSegmentStart?.(0, segments[0]);
-    }
-  });
-  audio.addEventListener('ended', () => {
-    if (runId !== activeRunId) return;
-    onSpeakingChange?.(false);
-    activeAudio = null;
-    onComplete?.();
-  });
-  audio.addEventListener('error', () => {
-    if (runId !== activeRunId) return;
-    activeAudio = null;
-    onFallback?.();
-  });
-
-  const playPromise = audio.play();
-  if (playPromise && typeof playPromise.catch === 'function') {
-    playPromise.catch(() => {
-      if (runId !== activeRunId) return;
-      activeAudio = null;
-      onFallback?.();
-    });
-  }
-
-  return true;
 }
 
 function getVoicesSafely() {
@@ -246,66 +174,35 @@ function pickVoice(language = 'id', preferredGender = 'male') {
   return pool.find((v) => naturalRegex.test(v.name)) || pool[0];
 }
 
-function playFallbackTts({
-  segments,
-  language,
-  basePitch,
-  baseRate,
-  gender,
-  onSegmentStart,
-  onSpeakingChange,
-  onComplete,
-}) {
+function playSingleFallbackTts({ seg, language, basePitch, baseRate, gender, runId, onDone }) {
   if (typeof window === 'undefined' || !window.speechSynthesis) {
-    onSpeakingChange?.(false);
-    return false;
+    onDone?.();
+    return;
   }
+  try {
+    const utterance = new SpeechSynthesisUtterance(seg.spoken || seg.text);
+    utterance.lang = language === 'en' ? 'en-US' : 'id-ID';
+    utterance.pitch = Math.min(1.4, Math.max(0.65, basePitch + (seg.pitchHz ?? 0) * 0.015));
+    utterance.rate = Math.min(1.3, Math.max(0.8, baseRate + (seg.ratePct ?? 0) * 0.008));
+    utterance.volume = 0.95;
+    const voice = pickVoice(language, gender);
+    if (voice) utterance.voice = voice;
 
-  const runId = activeRunId;
-  const voice = pickVoice(language, gender);
-
-  const playSegment = (idx) => {
-    if (runId !== activeRunId) return;
-    if (idx >= segments.length) {
-      onSpeakingChange?.(false);
-      onComplete?.();
-      return;
-    }
-
-    const seg = segments[idx];
-    const spoken = seg.spoken || seg.text;
-    onSegmentStart?.(idx, seg);
-    onSpeakingChange?.(true);
-
-    try {
-      const utterance = new SpeechSynthesisUtterance(spoken);
-      utterance.lang = language === 'en' ? 'en-US' : 'id-ID';
-      utterance.pitch = Math.min(1.4, Math.max(0.65, basePitch + (seg.pitchShift ?? 0)));
-      utterance.rate = Math.min(1.3, Math.max(0.8, baseRate + (seg.rateShift ?? 0)));
-      utterance.volume = 0.95;
-      if (voice) utterance.voice = voice;
-
-      let settled = false;
-      const advance = () => {
-        if (settled || runId !== activeRunId) return;
-        settled = true;
-        onSpeakingChange?.(false);
-        activePauseTimer = window.setTimeout(() => playSegment(idx + 1), seg.pauseAfter ?? 200);
-      };
-      utterance.onend = advance;
-      utterance.onerror = advance;
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      onSpeakingChange?.(false);
-      onComplete?.();
-    }
-  };
-
-  playSegment(0);
-  return true;
+    let finished = false;
+    const finish = () => {
+      if (finished || runId !== activeRunId) return;
+      finished = true;
+      onDone?.();
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    onDone?.();
+  }
 }
 
-// Plays studio-grade neural MP3 voice-over matching the exact scene script, with automatic Web Speech fallback.
+// Plays each segment's dedicated neural MP3 clip in exact sequence with natural dramatic pauses.
 export function speakScriptSegments({
   sceneId,
   segments = [],
@@ -320,30 +217,97 @@ export function speakScriptSegments({
   if (!Array.isArray(segments) || segments.length === 0) return false;
 
   stopSpeaking();
+  const runId = activeRunId;
+  const langPrefix = language === 'en' ? 'en' : 'id';
 
-  const fallback = () =>
-    playFallbackTts({
-      segments,
-      language,
-      basePitch,
-      baseRate,
-      gender,
-      onSegmentStart,
-      onSpeakingChange,
-      onComplete,
-    });
+  // Warm cache for this scene immediately
+  preloadSceneAudio(sceneId, language, segments.length);
 
-  if (sceneId) {
-    return playNeuralAudioClip({
-      sceneId,
-      language,
-      segments,
-      onSegmentStart,
-      onSpeakingChange,
-      onComplete,
-      onFallback: fallback,
-    });
-  }
+  const playSegmentAt = (idx) => {
+    if (runId !== activeRunId) return;
 
-  return fallback();
+    if (idx >= segments.length) {
+      onSpeakingChange?.(false);
+      onComplete?.();
+      return;
+    }
+
+    const seg = segments[idx];
+    onSegmentStart?.(idx, seg);
+
+    const scheduleNext = () => {
+      if (runId !== activeRunId) return;
+      onSpeakingChange?.(false);
+      const pause = idx < segments.length - 1 ? (seg.pauseAfter ?? 220) : 0;
+      activePauseTimer = window.setTimeout(() => playSegmentAt(idx + 1), pause);
+    };
+
+    if (typeof window === 'undefined' || typeof window.Audio !== 'function' || !sceneId) {
+      onSpeakingChange?.(true);
+      playSingleFallbackTts({
+        seg,
+        language,
+        basePitch,
+        baseRate,
+        gender,
+        runId,
+        onDone: scheduleNext,
+      });
+      return;
+    }
+
+    const src = `/audio/story/${langPrefix}-${sceneId}-${idx}.mp3`;
+    const cached = preloadedMap.get(src);
+    const audio = cached || new window.Audio(src);
+    audio.currentTime = 0;
+    audio.volume = 0.98;
+    activeAudio = audio;
+
+    let settled = false;
+    const handleEnded = () => {
+      if (settled || runId !== activeRunId) return;
+      settled = true;
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
+      audio.removeEventListener('playing', handlePlaying);
+      activeAudio = null;
+      scheduleNext();
+    };
+
+    const handlePlaying = () => {
+      if (runId !== activeRunId) return;
+      onSpeakingChange?.(true);
+    };
+
+    const handleError = () => {
+      if (settled || runId !== activeRunId) return;
+      settled = true;
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
+      audio.removeEventListener('playing', handlePlaying);
+      activeAudio = null;
+      onSpeakingChange?.(true);
+      playSingleFallbackTts({
+        seg,
+        language,
+        basePitch,
+        baseRate,
+        gender,
+        runId,
+        onDone: scheduleNext,
+      });
+    };
+
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
+    audio.addEventListener('playing', handlePlaying);
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(handleError);
+    }
+  };
+
+  playSegmentAt(0);
+  return true;
 }

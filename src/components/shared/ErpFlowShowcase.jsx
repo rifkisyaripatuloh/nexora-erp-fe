@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Boxes,
+  Check,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
   Database,
-  Lock,
+  MousePointerClick,
   Pause,
   Play,
   RotateCcw,
@@ -16,229 +17,32 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { CharacterPortrait } from './CharacterPortrait';
+import {
+  CAST_ORDER,
+  CHARACTERS,
+  EMOTION_LABELS,
+  STORY_SCENES,
+} from './storyScript';
 import { useTranslation } from '@/i18n';
 import { cn } from '@/lib/utils';
 import {
   playEmotionCue,
   playStamp,
   playWhoosh,
+  preloadSceneAudio,
   speakScriptSegments,
   stopSpeaking,
   unlockAudio,
 } from '@/lib/soundEngine';
 
-const CAST_ORDER = ['budi', 'rina', 'siti', 'dimas'];
-
-const CHARACTERS = {
-  budi: {
-    name: 'Budi',
-    role: { id: 'Sales Lead', en: 'Sales Lead' },
-    color: '#3B82F6',
-    basePitch: 0.96,
-    baseRate: 1.02,
-    gender: 'male',
-  },
-  rina: {
-    name: 'Rina',
-    role: { id: 'Kepala Gudang', en: 'Warehouse Lead' },
-    color: '#0EA5E9',
-    basePitch: 1.12,
-    baseRate: 1.04,
-    gender: 'female',
-  },
-  siti: {
-    name: 'Siti',
-    role: { id: 'Keuangan', en: 'Finance Manager' },
-    color: '#10B981',
-    basePitch: 1.06,
-    baseRate: 0.98,
-    gender: 'female',
-  },
-  dimas: {
-    name: 'Dimas',
-    role: { id: 'Direktur', en: 'Director' },
-    color: '#F59E0B',
-    basePitch: 0.88,
-    baseRate: 0.96,
-    gender: 'male',
-  },
+const SCENE_ICONS = {
+  master: Database,
+  sales: ShoppingBag,
+  inventory: Boxes,
+  purchasing: ClipboardCheck,
+  finance: Scale,
+  hr: Users,
 };
-
-const EMOTION_LABELS = {
-  urgent: { id: 'Tegang', en: 'Urgent', color: '#F43F5E' },
-  excited: { id: 'Antusias', en: 'Excited', color: '#3B82F6' },
-  confident: { id: 'Mantap', en: 'Confident', color: '#0EA5E9' },
-  clever: { id: 'Sigap', en: 'Sharp', color: '#F59E0B' },
-  relieved: { id: 'Lega', en: 'Relieved', color: '#10B981' },
-  proud: { id: 'Bangga', en: 'Proud', color: '#F59E0B' },
-  calm: { id: 'Tenang', en: 'Calm', color: '#94A3B8' },
-};
-
-// Every scene contains phrase-level segments so intonation, pitch, rate, pause, and facial emotion match the script.
-const STORY_SCENES = [
-  {
-    id: 'master',
-    index: '01',
-    time: '16:45',
-    speaker: 'budi',
-    emotion: 'urgent',
-    icon: Database,
-    accent: '#3B82F6',
-    label: { id: 'Data Master', en: 'Master Data' },
-    stamp: { id: 'SKU READY ✓', en: 'SKU READY ✓' },
-    title: {
-      id: 'Satu Sumber Kebenaran Data',
-      en: 'Single Source of Truth',
-    },
-    segments: {
-      id: [
-        { text: 'Gawat!', emotion: 'urgent', pitchShift: 0.14, rateShift: 0.08, pauseAfter: 260 },
-        { text: 'PT Nusantara minta 24 unit Server Rack sore ini juga.', emotion: 'urgent', pitchShift: 0.06, rateShift: 0.05, pauseAfter: 240 },
-        { text: 'Untung semua SKU dan harga sudah rapi di Data Master!', emotion: 'relieved', pitchShift: 0.02, rateShift: -0.02, pauseAfter: 180 },
-      ],
-      en: [
-        { text: 'Heads up!', emotion: 'urgent', pitchShift: 0.14, rateShift: 0.08, pauseAfter: 260 },
-        { text: 'Nusantara Corp needs 24 Server Racks before 5 PM.', emotion: 'urgent', pitchShift: 0.05, rateShift: 0.04, pauseAfter: 240 },
-        { text: 'Good thing every SKU and price is ready in Master Data!', emotion: 'relieved', pitchShift: 0.02, rateShift: -0.02, pauseAfter: 180 },
-      ],
-    },
-  },
-  {
-    id: 'sales',
-    index: '02',
-    time: '16:46',
-    speaker: 'budi',
-    emotion: 'excited',
-    icon: ShoppingBag,
-    accent: '#2563EB',
-    label: { id: 'Penjualan', en: 'Sales (SO)' },
-    stamp: { id: 'PPN 11% OTOMATIS', en: 'AUTO VAT 11%' },
-    title: {
-      id: 'Order & Pajak Dihitung Server',
-      en: 'Server-Verified Tax Engine',
-    },
-    segments: {
-      id: [
-        { text: 'Pesanan SO-0042 langsung ku-input.', spoken: 'Pesanan S O, nol nol empat dua, langsung ku-input.', emotion: 'confident', pitchShift: 0.02, rateShift: 0.0, pauseAfter: 220 },
-        { text: 'Subtotal plus PPN 11% dihitung otomatis oleh server—', spoken: 'Subtotal plus PPN sebelas persen dihitung otomatis oleh server.', emotion: 'excited', pitchShift: 0.08, rateShift: 0.03, pauseAfter: 200 },
-        { text: 'nol salah hitung!', emotion: 'proud', pitchShift: 0.12, rateShift: -0.04, pauseAfter: 180 },
-      ],
-      en: [
-        { text: 'Order SO-0042 is logged.', spoken: 'Order S O zero zero four two is logged.', emotion: 'confident', pitchShift: 0.02, rateShift: 0.0, pauseAfter: 220 },
-        { text: 'Subtotal and 11% VAT compute right on the server—', spoken: 'Subtotal and eleven percent VAT compute right on the server.', emotion: 'excited', pitchShift: 0.08, rateShift: 0.03, pauseAfter: 200 },
-        { text: 'zero calculation mistakes!', emotion: 'proud', pitchShift: 0.12, rateShift: -0.04, pauseAfter: 180 },
-      ],
-    },
-  },
-  {
-    id: 'inventory',
-    index: '03',
-    time: '16:47',
-    speaker: 'rina',
-    emotion: 'confident',
-    icon: Boxes,
-    accent: '#0EA5E9',
-    label: { id: 'Inventori', en: 'Inventory' },
-    stamp: { id: 'ACID LOCK', en: 'ACID LOCK' },
-    title: {
-      id: 'Transfer Stok Antar Gudang',
-      en: 'Atomic Warehouse Transfer',
-    },
-    segments: {
-      id: [
-        { text: 'Tenang Bud!', emotion: 'confident', pitchShift: 0.04, rateShift: -0.04, pauseAfter: 240 },
-        { text: 'Gudang Jakarta masih punya 120 unit.', spoken: 'Gudang Jakarta masih punya seratus dua puluh unit.', emotion: 'calm', pitchShift: 0.0, rateShift: 0.0, pauseAfter: 200 },
-        { text: 'Aku transfer 24 unit ke Surabaya—sekali klik, anti stok minus!', emotion: 'clever', pitchShift: 0.08, rateShift: 0.04, pauseAfter: 180 },
-      ],
-      en: [
-        { text: 'Relax, Budi!', emotion: 'confident', pitchShift: 0.04, rateShift: -0.04, pauseAfter: 240 },
-        { text: 'Jakarta still has 120 units on hand.', emotion: 'calm', pitchShift: 0.0, rateShift: 0.0, pauseAfter: 200 },
-        { text: 'Transferring 24 to Surabaya—one click, zero negative stock!', emotion: 'clever', pitchShift: 0.08, rateShift: 0.04, pauseAfter: 180 },
-      ],
-    },
-  },
-  {
-    id: 'purchasing',
-    index: '04',
-    time: '16:48',
-    speaker: 'rina',
-    emotion: 'clever',
-    icon: ClipboardCheck,
-    accent: '#F59E0B',
-    label: { id: 'Pembelian', en: 'Purchasing' },
-    stamp: { id: 'GRN RECEIVED', en: 'GRN RECEIVED' },
-    title: {
-      id: 'PO & GRN Langsung Tambah Stok',
-      en: 'Procurement-to-Stock Sync',
-    },
-    segments: {
-      id: [
-        { text: 'Eh, stok cadangan menipis nih!', emotion: 'urgent', pitchShift: 0.1, rateShift: 0.05, pauseAfter: 240 },
-        { text: 'Begitu PO disetujui dan barang datang,', emotion: 'calm', pitchShift: 0.0, rateShift: 0.0, pauseAfter: 180 },
-        { text: 'klik terima GRN—stok gudang langsung nambah sendiri!', emotion: 'excited', pitchShift: 0.1, rateShift: 0.04, pauseAfter: 180 },
-      ],
-      en: [
-        { text: 'Wait, reserve stock is running low!', emotion: 'urgent', pitchShift: 0.1, rateShift: 0.05, pauseAfter: 240 },
-        { text: 'Once the PO is approved and arrives,', emotion: 'calm', pitchShift: 0.0, rateShift: 0.0, pauseAfter: 180 },
-        { text: 'click GRN—warehouse stock increments automatically!', emotion: 'excited', pitchShift: 0.1, rateShift: 0.04, pauseAfter: 180 },
-      ],
-    },
-  },
-  {
-    id: 'finance',
-    index: '05',
-    time: '16:49',
-    speaker: 'siti',
-    emotion: 'relieved',
-    icon: Scale,
-    accent: '#10B981',
-    label: { id: 'Keuangan', en: 'Finance' },
-    stamp: { id: 'DEBIT = KREDIT', en: 'BALANCED ✓' },
-    title: {
-      id: 'Jurnal Double-Entry Terkunci',
-      en: 'Balanced Double-Entry Ledger',
-    },
-    segments: {
-      id: [
-        { text: 'Faktur sudah terbit dan PPN pas.', emotion: 'calm', pitchShift: -0.02, rateShift: -0.03, pauseAfter: 220 },
-        { text: 'Jurnal otomatis seimbang—Debit sama dengan Kredit.', emotion: 'confident', pitchShift: 0.03, rateShift: -0.02, pauseAfter: 240 },
-        { text: 'Gak ada lagi drama lembur tutup buku!', emotion: 'relieved', pitchShift: 0.08, rateShift: 0.02, pauseAfter: 180 },
-      ],
-      en: [
-        { text: 'Invoice issued and tax is exact.', emotion: 'calm', pitchShift: -0.02, rateShift: -0.03, pauseAfter: 220 },
-        { text: 'The journal locks cleanly—Debit equals Credit.', emotion: 'confident', pitchShift: 0.03, rateShift: -0.02, pauseAfter: 240 },
-        { text: 'No more late-night reconciliation!', emotion: 'relieved', pitchShift: 0.08, rateShift: 0.02, pauseAfter: 180 },
-      ],
-    },
-  },
-  {
-    id: 'hr',
-    index: '06',
-    time: '16:50',
-    speaker: 'dimas',
-    emotion: 'proud',
-    icon: Users,
-    accent: '#A855F7',
-    label: { id: 'Eksekutif', en: 'Executive' },
-    stamp: { id: 'BERES < 17:00', en: 'ALL LIVE' },
-    title: {
-      id: 'Laba, Stok & Payroll Real-Time',
-      en: 'Unified Executive Pulse',
-    },
-    segments: {
-      id: [
-        { text: 'Kerja bagus tim!', emotion: 'proud', pitchShift: 0.06, rateShift: -0.02, pauseAfter: 240 },
-        { text: 'Laba bersih, stok multi-gudang, sampai payroll semuanya live.', emotion: 'confident', pitchShift: 0.0, rateShift: -0.02, pauseAfter: 240 },
-        { text: 'NEXORA ERP—kerjaan beres sebelum jam lima!', emotion: 'excited', pitchShift: 0.1, rateShift: 0.0, pauseAfter: 200 },
-      ],
-      en: [
-        { text: 'Outstanding work, team!', emotion: 'proud', pitchShift: 0.06, rateShift: -0.02, pauseAfter: 240 },
-        { text: 'Net profit, warehouse stock, and payroll are all live.', emotion: 'confident', pitchShift: 0.0, rateShift: -0.02, pauseAfter: 240 },
-        { text: 'NEXORA ERP—everything wrapped before five!', emotion: 'excited', pitchShift: 0.1, rateShift: 0.0, pauseAfter: 200 },
-      ],
-    },
-  },
-];
 
 function VoiceEqualizer({ color, active }) {
   return (
@@ -257,109 +61,89 @@ function VoiceEqualizer({ color, active }) {
   );
 }
 
-function StageVisual({ stageId, language }) {
+// Claude-style step-by-step interactive walkthrough panel synced with active voice segment index.
+function WalkthroughStepsPanel({ scene, activeStepIdx, language }) {
   const isEn = language === 'en';
-
-  if (stageId === 'master') {
-    const items = [
-      { code: 'SKU-ELK-01', label: 'Server Rack 42U', pct: 86, color: 'bg-blue-500' },
-      { code: 'SKU-NET-14', label: 'Switch 48-Port', pct: 64, color: 'bg-sky-400' },
-    ];
-    return (
-      <div className="space-y-2 font-mono text-[10px]">
-        {items.map((item) => (
-          <div key={item.code} className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-200 truncate">{item.label}</span>
-              <span className="text-slate-400 tabular-nums shrink-0">{item.pct}%</span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-              <div className={cn('h-full rounded-full', item.color)} style={{ width: `${item.pct}%` }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (stageId === 'sales') {
-    return (
-      <div className="space-y-1.5 font-mono text-[10px]">
-        <div className="flex justify-between text-slate-300">
-          <span>{isEn ? 'Subtotal' : 'Subtotal'}</span>
-          <span className="tabular-nums">15.000.000</span>
-        </div>
-        <div className="flex justify-between text-amber-300">
-          <span>{isEn ? 'VAT 11%' : 'PPN 11%'}</span>
-          <span className="tabular-nums">+1.650.000</span>
-        </div>
-        <div className="flex justify-between border-t border-white/10 pt-1 text-[11px] font-semibold text-white">
-          <span>TOTAL</span>
-          <span className="tabular-nums text-blue-300">Rp 16.650.000</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (stageId === 'inventory') {
-    return (
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 font-mono text-[10px]">
-        <div className="rounded border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-center">
-          <p className="text-[9px] text-slate-400">WH-JKT</p>
-          <p className="font-bold text-white tabular-nums">120 → 96</p>
-        </div>
-        <Lock className="h-3.5 w-3.5 text-sky-400 shrink-0" />
-        <div className="rounded border border-sky-500/35 bg-sky-500/10 px-2.5 py-1.5 text-center">
-          <p className="text-[9px] text-sky-200">WH-SBY</p>
-          <p className="font-bold text-white tabular-nums">40 → 64</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (stageId === 'purchasing') {
-    const heights = [38, 56, 48, 72, 88, 100];
-    return (
-      <div className="flex items-end gap-1.5 h-11">
-        {heights.map((h, i) => (
-          <div key={i} className="flex-1 flex flex-col justify-end h-full">
-            <div
-              className={cn(
-                'w-full rounded-t-sm origin-bottom animate-bar-grow',
-                i === heights.length - 1 ? 'bg-amber-400' : 'bg-white/25'
-              )}
-              style={{ height: `${h}%`, animationDelay: `${i * 65}ms` }}
-            />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (stageId === 'finance') {
-    return (
-      <div className="grid grid-cols-2 gap-2 font-mono text-[10px]">
-        <div className="rounded border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
-          <p className="text-[9px] text-slate-400">DEBIT</p>
-          <p className="font-semibold text-white tabular-nums">16.650.000</p>
-        </div>
-        <div className="rounded border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5">
-          <p className="text-[9px] text-emerald-200">KREDIT</p>
-          <p className="font-semibold text-emerald-300 tabular-nums">16.650.000</p>
-        </div>
-      </div>
-    );
-  }
+  const steps = isEn ? scene.steps.en : scene.steps.id;
 
   return (
-    <div className="grid grid-cols-2 gap-2 font-mono text-[10px]">
-      <div className="rounded border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
-        <p className="text-[9px] text-slate-400">{isEn ? 'PROFIT' : 'LABA BERSIH'}</p>
-        <p className="font-semibold text-emerald-300 tabular-nums">+18.4%</p>
+    <div className="rounded-xl border border-white/12 bg-[#070B12] p-4 space-y-3">
+      {/* Mini app route header */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className="font-mono text-[10px] font-bold uppercase tracking-wider shrink-0"
+            style={{ color: scene.accent }}
+          >
+            STEP {scene.index}/06
+          </span>
+          <span className="text-slate-600">·</span>
+          <h3 className="font-display text-sm font-semibold text-white truncate">
+            {isEn ? scene.title.en : scene.title.id}
+          </h3>
+        </div>
+        <span className="hidden sm:inline-flex items-center rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-400 shrink-0">
+          {scene.route}
+        </span>
       </div>
-      <div className="rounded border border-purple-500/30 bg-purple-500/10 px-2.5 py-1.5">
-        <p className="text-[9px] text-purple-200">PAYROLL</p>
-        <p className="font-semibold text-white tabular-nums">100% PAID</p>
+
+      {/* 3 Animated Action Steps synced with narration */}
+      <div className="grid gap-2 sm:grid-cols-3">
+        {steps.map((step, idx) => {
+          const isCurrent = idx === activeStepIdx;
+          const isDone = idx < activeStepIdx;
+
+          return (
+            <div
+              key={step.code}
+              className={cn(
+                'relative rounded-lg border p-3 transition-all duration-300',
+                isCurrent
+                  ? 'border-white/25 bg-white/[0.07] shadow-[0_0_20px_rgba(255,255,255,0.04)]'
+                  : isDone
+                    ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
+                    : 'border-white/[0.07] bg-white/[0.02] opacity-65'
+              )}
+              style={isCurrent ? { borderColor: `${scene.accent}77` } : undefined}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span
+                  className={cn(
+                    'inline-flex h-5 w-5 items-center justify-center rounded font-mono text-[10px] font-bold',
+                    isDone && 'bg-emerald-500/20 text-emerald-300',
+                    !isCurrent && !isDone && 'bg-white/10 text-slate-400'
+                  )}
+                  style={
+                    isCurrent
+                      ? { backgroundColor: `${scene.accent}28`, color: scene.accent }
+                      : undefined
+                  }
+                >
+                  {isDone ? <Check className="h-3 w-3" /> : step.code}
+                </span>
+
+                {isCurrent && (
+                  <MousePointerClick
+                    className="h-3.5 w-3.5 animate-pulse"
+                    style={{ color: scene.accent }}
+                  />
+                )}
+              </div>
+
+              <p
+                className={cn(
+                  'text-xs font-semibold leading-snug',
+                  isCurrent ? 'text-white' : isDone ? 'text-emerald-100' : 'text-slate-300'
+                )}
+              >
+                {step.label}
+              </p>
+              <p className="mt-1 font-mono text-[10px] leading-snug text-slate-400">
+                {step.hint}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -372,7 +156,7 @@ export function ErpFlowShowcase({ compact = false }) {
   const [playing, setPlaying] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [activeSegmentIdx, setActiveSegmentIdx] = useState(0);
-  const [activeEmotion, setActiveEmotion] = useState('urgent');
+  const [activeEmotion, setActiveEmotion] = useState(STORY_SCENES[0].emotion);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [cycleKey, setCycleKey] = useState(0);
 
@@ -389,6 +173,12 @@ export function ErpFlowShowcase({ compact = false }) {
     }
   };
 
+  useEffect(() => {
+    const nextScene = STORY_SCENES[(activeIndex + 1) % STORY_SCENES.length];
+    const nextSegs = isEn ? nextScene.segments.en : nextScene.segments.id;
+    preloadSceneAudio(nextScene.id, language, nextSegs.length);
+  }, [activeIndex, language, isEn]);
+
   const goToScene = useCallback(
     (nextIdx, withSfx = true) => {
       stopSpeaking();
@@ -404,7 +194,6 @@ export function ErpFlowShowcase({ compact = false }) {
     [soundEnabled]
   );
 
-  // Stop speech cleanly on unmount
   useEffect(() => {
     return () => {
       stopSpeaking();
@@ -412,7 +201,6 @@ export function ErpFlowShowcase({ compact = false }) {
     };
   }, []);
 
-  // Synchronized phrase highlighting + emotion-aware voice-over playback
   useEffect(() => {
     clearTimers();
     stopSpeaking();
@@ -424,7 +212,7 @@ export function ErpFlowShowcase({ compact = false }) {
 
     if (soundEnabled) {
       playEmotionCue(scene.emotion);
-      const started = speakScriptSegments({
+      speakScriptSegments({
         sceneId: scene.id,
         segments,
         language,
@@ -444,32 +232,12 @@ export function ErpFlowShowcase({ compact = false }) {
           timerRef.current = window.setTimeout(() => {
             setActiveIndex((prev) => (prev + 1) % STORY_SCENES.length);
             setCycleKey((k) => k + 1);
-          }, 800);
+          }, 750);
         },
       });
-
-      if (!started) {
-        // Fallback segment cycling if browser has no SpeechSynthesis
-        let idx = 0;
-        const step = () => {
-          if (idx < segments.length - 1) {
-            idx += 1;
-            setActiveSegmentIdx(idx);
-            setActiveEmotion(segments[idx].emotion || scene.emotion);
-            timerRef.current = window.setTimeout(step, 1850);
-          } else {
-            timerRef.current = window.setTimeout(() => {
-              setActiveIndex((prev) => (prev + 1) % STORY_SCENES.length);
-              setCycleKey((k) => k + 1);
-            }, 1900);
-          }
-        };
-        timerRef.current = window.setTimeout(step, 1850);
-      }
     } else {
-      // Silent mode: step through phrases cleanly in sync with 5.8s story bar
       let idx = 0;
-      const stepMs = Math.floor(5400 / Math.max(1, segments.length));
+      const stepMs = 2000;
       const step = () => {
         if (idx < segments.length - 1) {
           idx += 1;
@@ -513,7 +281,7 @@ export function ErpFlowShowcase({ compact = false }) {
   };
 
   return (
-    <div className={cn('w-full space-y-5', compact ? 'text-white' : '')}>
+    <div className={cn('w-full space-y-4', compact ? 'text-white' : '')}>
       {/* 1. Segmented Story Progress Bars */}
       <div className="grid grid-cols-6 gap-1.5" role="tablist" aria-label="Story scenes">
         {STORY_SCENES.map((s, idx) => {
@@ -552,19 +320,19 @@ export function ErpFlowShowcase({ compact = false }) {
         })}
       </div>
 
-      {/* 2. Episode Header & Clean Controls */}
+      {/* 2. Header & Playback Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-blue-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
             <span>
-              {isEn ? 'EP. 01 // 4:45 PM OFFICE RUSH' : 'EP. 01 // DRAMA KANTOR 16:45'}
+              {isEn ? 'INTERACTIVE GUIDE // STEP-BY-STEP' : 'PANDUAN INTERAKTIF // LANGKAH DEMI LANGKAH'}
             </span>
           </div>
           <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold leading-snug text-white">
             {isEn
-              ? 'Watch how the team saves the day.'
-              : 'Begini cara tim bereskan order tanpa panik.'}
+              ? 'How to run your business in 6 steps.'
+              : 'Cara menggunakan NEXORA ERP dalam 6 langkah.'}
           </h2>
         </div>
 
@@ -613,7 +381,7 @@ export function ErpFlowShowcase({ compact = false }) {
         </div>
       </div>
 
-      {/* 3. Cast Stage (4 Unique Animated Characters — Zero Overlap) */}
+      {/* 3. Cast Stage (4 Unique Animated Characters) */}
       <div className="grid grid-cols-4 gap-2.5">
         {CAST_ORDER.map((charId) => {
           const c = CHARACTERS[charId];
@@ -625,7 +393,7 @@ export function ErpFlowShowcase({ compact = false }) {
               type="button"
               onClick={() => sceneIdx >= 0 && goToScene(sceneIdx)}
               className={cn(
-                'flex flex-col items-center gap-2 rounded-lg border p-2.5 transition-all duration-300',
+                'flex flex-col items-center gap-1.5 rounded-lg border p-2 transition-all duration-300',
                 isActiveSpeaker
                   ? 'border-white/25 bg-white/[0.08]'
                   : 'border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05]'
@@ -636,12 +404,12 @@ export function ErpFlowShowcase({ compact = false }) {
                 emotion={isActiveSpeaker ? activeEmotion : 'calm'}
                 speaking={isActiveSpeaker && (isSpeaking || (playing && !soundEnabled))}
                 active={isActiveSpeaker}
-                className="h-12 w-12 sm:h-14 sm:w-14"
+                className="h-11 w-11 sm:h-12 sm:w-12"
               />
               <div className="text-center min-w-0 w-full">
                 <p
                   className={cn(
-                    'text-xs font-semibold truncate',
+                    'text-[11px] font-semibold truncate',
                     isActiveSpeaker ? 'text-white' : 'text-slate-400'
                   )}
                 >
@@ -656,13 +424,12 @@ export function ErpFlowShowcase({ compact = false }) {
         })}
       </div>
 
-      {/* 4. Modern Dialogue Card (Cleanly Stacked Rows — ZERO Overlapping Badges) */}
+      {/* 4. Modern Dialogue Card with Exact Per-Segment Voice Highlight */}
       <div
         key={`card-${scene.id}-${cycleKey}`}
-        className="rounded-xl border border-white/15 bg-[#0C1322]/95 p-5 space-y-4 animate-bubble-enter"
+        className="rounded-xl border border-white/15 bg-[#0C1322]/95 p-4 sm:p-5 space-y-3.5 animate-bubble-enter"
       >
-        {/* Row A: Speaker Meta + Emotion Tag + Equalizer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className="h-2 w-2 rounded-full shrink-0"
@@ -696,8 +463,7 @@ export function ErpFlowShowcase({ compact = false }) {
           </div>
         </div>
 
-        {/* Row B: Script Text with Live Phrase Sync Highlight */}
-        <p className="text-sm sm:text-[15px] leading-relaxed text-slate-300 min-h-[56px]">
+        <p className="text-[13px] sm:text-sm leading-relaxed text-slate-300 min-h-[48px]">
           “
           {segments.map((seg, idx) => {
             const isCurrent = idx === activeSegmentIdx;
@@ -706,8 +472,8 @@ export function ErpFlowShowcase({ compact = false }) {
               <span
                 key={idx}
                 className={cn(
-                  'transition-colors duration-300 rounded px-0.5',
-                  isCurrent && 'text-white font-medium bg-white/[0.08]',
+                  'transition-colors duration-200 rounded px-0.5',
+                  isCurrent && 'text-white font-medium bg-white/[0.09]',
                   isDone && 'text-slate-200',
                   !isCurrent && !isDone && 'text-slate-500'
                 )}
@@ -720,8 +486,7 @@ export function ErpFlowShowcase({ compact = false }) {
           ”
         </p>
 
-        {/* Row C: Inline Stamp + Prev/Next Controls */}
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex items-center justify-between gap-3 pt-0.5">
           <span
             className="inline-flex items-center rounded border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest"
             style={{
@@ -757,30 +522,17 @@ export function ErpFlowShowcase({ compact = false }) {
         </div>
       </div>
 
-      {/* 5. Synchronized Live ERP Module Card */}
-      <div
-        key={`erp-${scene.id}-${cycleKey}`}
-        className="grid gap-4 sm:grid-cols-5 items-center rounded-xl border border-white/10 bg-[#070B12] p-4 animate-reveal-up"
-      >
-        <div className="sm:col-span-3 space-y-1 min-w-0">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
-            <span style={{ color: scene.accent }}>SCENE {scene.index}/06</span>
-            <span>·</span>
-            <span>{isEn ? scene.label.en : scene.label.id}</span>
-          </div>
-          <h3 className="font-display text-sm sm:text-base font-semibold text-white truncate">
-            {isEn ? scene.title.en : scene.title.id}
-          </h3>
-        </div>
-        <div className="sm:col-span-2">
-          <StageVisual stageId={scene.id} language={language} />
-        </div>
-      </div>
+      {/* 5. Claude-Style Detailed Step-by-Step System Guide */}
+      <WalkthroughStepsPanel
+        scene={scene}
+        activeStepIdx={activeSegmentIdx}
+        language={language}
+      />
 
-      {/* 6. Clean Single-Row Chapter Pills */}
+      {/* 6. Chapter Selector Strip */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
         {STORY_SCENES.map((s, idx) => {
-          const Icon = s.icon;
+          const Icon = SCENE_ICONS[s.id] || Database;
           const active = idx === activeIndex;
           return (
             <button
