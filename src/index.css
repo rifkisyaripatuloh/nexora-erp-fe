@@ -206,6 +206,21 @@
   animation: bubble-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes mouth-talk {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.12);
+  }
+}
+
+.animate-mouth-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mouth-talk 0.24s ease-in-out infinite;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .flow-dash,
@@ -224,7 +239,8 @@
   .animate-eq-3,
   .animate-eq-4,
   .animate-stamp-pop,
-  .animate-bubble-enter {
+  .animate-bubble-enter,
+  .animate-mouth-talk {
     animation: none !important;
   }
   .preloader-exit {

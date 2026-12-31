@@ -66,7 +66,8 @@ describe('NEXORA ERP Core', () => {
   it('renders ErpFlowShowcase scenario story, switches scenes, and toggles sound', () => {
     renderWithProviders(<ErpFlowShowcase />);
     expect(screen.getByText('EP. 01 // DRAMA KANTOR 16:45')).toBeInTheDocument();
-    expect(screen.getByText('Budi')).toBeInTheDocument();
+    expect(screen.getAllByText('Budi').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Tegang')).toBeInTheDocument();
     expect(screen.getByText('Satu Sumber Kebenaran Data')).toBeInTheDocument();
 
     // Toggle voice/sound button safely in jsdom
@@ -74,10 +75,10 @@ describe('NEXORA ERP Core', () => {
     fireEvent.click(soundBtn);
     expect(screen.getByRole('button', { name: /Suara Aktif/i })).toBeInTheDocument();
 
-    // Switch to Keuangan scene
+    // Switch to Keuangan scene (Siti)
     fireEvent.click(screen.getByRole('button', { name: /05 Keuangan/i }));
-    expect(screen.getByText('Siti')).toBeInTheDocument();
-    expect(screen.getByText('Pembukuan Double-Entry Terkunci')).toBeInTheDocument();
+    expect(screen.getAllByText('Siti').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Jurnal Double-Entry Terkunci')).toBeInTheDocument();
   });
 
   it('renders NexoraPreloader with skip action', () => {

@@ -75,7 +75,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-drafting-light">
       {/* Left Architectural Explainer Panel (Viral Detailing Animation) */}
-      <div className="hidden lg:flex lg:col-span-7 xl:col-span-7 flex-col justify-between bg-drafting-dark p-10 xl:p-14 text-white relative overflow-hidden border-r border-white/10">
+      <div className="hidden lg:flex lg:col-span-7 xl:col-span-7 flex-col justify-between gap-6 bg-drafting-dark p-8 xl:p-12 text-white relative overflow-hidden border-r border-white/10">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(29,78,216,0.16),transparent_48%)]" />
 
         {/* Brand header */}
@@ -98,7 +98,7 @@ export default function LoginPage() {
         </div>
 
         {/* Interactive Animated ERP Architecture Flow */}
-        <div className="relative z-10 my-10">
+        <div className="relative z-10 my-auto max-w-2xl w-full mx-auto">
           <ErpFlowShowcase />
         </div>
 
