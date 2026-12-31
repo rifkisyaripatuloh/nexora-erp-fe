@@ -6,6 +6,12 @@ const id = {
     indonesian: 'Indonesia',
     english: 'English',
   },
+  preloader: {
+    step1: 'Menginisialisasi inti arsitektur',
+    step2: 'Menyinkronkan buku besar & inventori',
+    step3: 'Memverifikasi modul RBAC & antarmuka',
+    step4: 'Sistem siap digunakan',
+  },
   common: {
     save: 'Simpan',
     saving: 'Menyimpan...',

@@ -6,6 +6,12 @@ const en = {
     indonesian: 'Indonesia',
     english: 'English',
   },
+  preloader: {
+    step1: 'Initializing core architecture',
+    step2: 'Syncing ledger & inventory kernel',
+    step3: 'Verifying RBAC & executive workspace',
+    step4: 'System ready',
+  },
   common: {
     save: 'Save',
     saving: 'Saving...',

@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Layers, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { NAV_SECTIONS } from '@/config/navigation';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useUiStore } from '@/stores/uiStore';
 import { useTranslation } from '@/i18n';
+import { NexoraLogo } from '@/components/shared/NexoraLogo';
 import {
   Tooltip,
   TooltipContent,
@@ -25,23 +26,24 @@ export function Sidebar() {
   })).filter((section) => section.items.length > 0);
 
   const sidebarContent = (isMobile = false) => (
-    <div className="flex h-full flex-col bg-[#0F172A] text-slate-300">
+    <div className="flex h-full flex-col bg-ink-950 text-slate-300 border-r border-white/[0.07]">
+      {/* Brand header */}
       <div
         className={cn(
-          'flex h-16 shrink-0 items-center border-b border-slate-800 px-4',
+          'flex h-16 shrink-0 items-center border-b border-white/[0.07] px-4',
           collapsed && !isMobile ? 'justify-center' : 'justify-between'
         )}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-            <Layers className="h-5 w-5" />
-          </div>
+          <NexoraLogo className="h-8 w-8" />
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-wide text-white">
-                NEXORA <span className="text-blue-400">ERP</span>
+              <p className="truncate font-display text-sm font-bold tracking-[0.12em] text-white">
+                NEXORA <span className="text-blue-400 font-medium">ERP</span>
               </p>
-              <p className="truncate text-[10px] text-slate-400">Enterprise Suite</p>
+              <p className="truncate font-mono text-[9px] uppercase tracking-[0.2em] text-slate-500">
+                Enterprise Suite
+              </p>
             </div>
           )}
         </div>
@@ -50,7 +52,7 @@ export function Sidebar() {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -58,15 +60,21 @@ export function Sidebar() {
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        {visibleSections.map((section) => (
+      {/* Navigation sections */}
+      <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+        {visibleSections.map((section, sectionIdx) => (
           <div key={section.key}>
             {(!collapsed || isMobile) && (
-              <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                {t(section.labelKey)}
-              </p>
+              <div className="mb-2 flex items-center gap-2 px-2.5">
+                <span className="font-mono text-[9px] text-slate-600 tabular-nums">
+                  {String(sectionIdx + 1).padStart(2, '0')}
+                </span>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                  {t(section.labelKey)}
+                </p>
+              </div>
             )}
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {section.items.map((item) => {
                 const Icon = item.icon;
                 const linkEl = (
@@ -75,11 +83,11 @@ export function Sidebar() {
                     onClick={() => isMobile && setMobileOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
+                        'relative flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] font-medium transition-all',
                         collapsed && !isMobile && 'justify-center px-0',
                         isActive
-                          ? 'bg-blue-600 text-white shadow-sm'
-                          : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                          ? 'bg-white/[0.08] text-white before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[2.5px] before:rounded-r before:bg-blue-500'
+                          : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                       )
                     }
                   >
@@ -110,19 +118,26 @@ export function Sidebar() {
         ))}
       </nav>
 
+      {/* Footer status & collapse toggle */}
       {!isMobile && (
-        <div className="border-t border-slate-800 p-3">
+        <div className="border-t border-white/[0.07] p-3 space-y-2">
+          {!collapsed && (
+            <div className="flex items-center gap-2 rounded border border-white/[0.06] bg-white/[0.025] px-2.5 py-1.5 font-mono text-[10px] text-slate-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="truncate">API // ONLINE</span>
+            </div>
+          )}
           <button
             type="button"
             onClick={toggleSidebar}
-            className="flex w-full items-center justify-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="flex w-full items-center justify-center gap-2 rounded-md px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 hover:bg-white/[0.06] hover:text-white transition-colors"
             aria-label="Toggle sidebar"
           >
             {collapsed ? (
               <ChevronRight className="h-4 w-4" />
             ) : (
               <>
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5" />
                 <span>{t('common.back')}</span>
               </>
             )}
@@ -137,7 +152,7 @@ export function Sidebar() {
       <aside
         className={cn(
           'hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block transition-all duration-200 no-print',
-          collapsed ? 'lg:w-[72px]' : 'lg:w-[256px]'
+          collapsed ? 'lg:w-[72px]' : 'lg:w-[252px]'
         )}
       >
         {sidebarContent(false)}
@@ -146,10 +161,10 @@ export function Sidebar() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden no-print">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-ink-950/70 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 w-[268px] shadow-2xl">
+          <aside className="fixed inset-y-0 left-0 w-[264px] shadow-2xl">
             {sidebarContent(true)}
           </aside>
         </div>

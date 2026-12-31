@@ -16,12 +16,12 @@ export function StatCard({
     return (
       <Card className="p-5">
         <div className="flex items-start justify-between">
-          <div className="space-y-2 w-2/3">
-            <Skeleton className="h-4 w-24" />
+          <div className="space-y-2.5 w-2/3">
+            <Skeleton className="h-3 w-24" />
             <Skeleton className="h-7 w-32" />
-            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-16" />
           </div>
-          <Skeleton className="h-10 w-10 rounded-lg" />
+          <Skeleton className="h-9 w-9 rounded-md" />
         </div>
       </Card>
     );
@@ -30,21 +30,21 @@ export function StatCard({
   const isPositive = typeof trend === 'number' && trend >= 0;
 
   return (
-    <Card className="p-5 transition-shadow hover:shadow-md">
+    <Card className="editorial-card p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 truncate">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 truncate">
             {title}
           </p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums truncate">
+          <p className="mt-2.5 font-display text-[22px] sm:text-2xl font-bold tracking-tight text-ink-950 tabular-nums truncate">
             {value}
           </p>
           {typeof trend === 'number' && (
-            <div className="mt-2 flex items-center gap-1 text-xs">
+            <div className="mt-2 flex items-center gap-1.5 text-xs">
               <span
                 className={cn(
-                  'inline-flex items-center font-medium',
-                  isPositive ? 'text-emerald-600' : 'text-rose-600'
+                  'inline-flex items-center font-mono text-[11px] font-semibold tabular-nums',
+                  isPositive ? 'text-veridian' : 'text-terracotta'
                 )}
               >
                 {isPositive ? (
@@ -55,7 +55,7 @@ export function StatCard({
                 {Math.abs(trend).toFixed(1)}%
               </span>
               {trendLabel && (
-                <span className="text-slate-400 truncate">{trendLabel}</span>
+                <span className="text-slate-400 truncate text-[11px]">{trendLabel}</span>
               )}
             </div>
           )}
@@ -63,11 +63,11 @@ export function StatCard({
         {Icon && (
           <div
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600',
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-hairline bg-canvas/70 text-slate-700',
               iconClassName
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-4 w-4" />
           </div>
         )}
       </div>

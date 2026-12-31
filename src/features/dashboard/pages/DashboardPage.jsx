@@ -109,7 +109,6 @@ export default function DashboardPage() {
               value={formatCurrency(kpis.totalRevenue ?? kpis.revenue, language)}
               trend={kpis.revenueGrowth}
               icon={DollarSign}
-              iconClassName="bg-blue-50 text-blue-600"
             />
             <StatCard
               loading={isLoading}
@@ -117,7 +116,6 @@ export default function DashboardPage() {
               value={formatCurrency(kpis.totalExpenses ?? kpis.expenses, language)}
               trend={kpis.expensesGrowth}
               icon={TrendingDown}
-              iconClassName="bg-rose-50 text-rose-600"
             />
             <StatCard
               loading={isLoading}
@@ -125,14 +123,14 @@ export default function DashboardPage() {
               value={formatCurrency(kpis.netProfit, language)}
               trend={kpis.profitGrowth}
               icon={TrendingUp}
-              iconClassName="bg-emerald-50 text-emerald-600"
+              iconClassName="border-emerald-200 bg-emerald-50/70 text-veridian"
             />
             <StatCard
               loading={isLoading}
               title={t('dashboard.kpi.lowStockCount')}
               value={formatNumber(kpis.lowStockCount ?? lowStockAlerts.length, language)}
               icon={AlertTriangle}
-              iconClassName="bg-amber-50 text-amber-600"
+              iconClassName="border-amber-200 bg-amber-50/70 text-amber-700"
             />
           </div>
 
@@ -142,52 +140,65 @@ export default function DashboardPage() {
               title={t('dashboard.kpi.inventoryValue')}
               value={formatCurrency(kpis.inventoryValue, language)}
               icon={Boxes}
-              iconClassName="bg-sky-50 text-sky-600"
             />
             <StatCard
               loading={isLoading}
               title={t('dashboard.kpi.receivables')}
               value={formatCurrency(kpis.totalReceivables ?? kpis.receivables, language)}
               icon={Wallet}
-              iconClassName="bg-amber-50 text-amber-600"
             />
             <StatCard
               loading={isLoading}
               title={t('dashboard.kpi.payables')}
               value={formatCurrency(kpis.totalPayables ?? kpis.payables, language)}
               icon={ClipboardList}
-              iconClassName="bg-orange-50 text-orange-600"
             />
             <StatCard
               loading={isLoading}
               title={t('dashboard.kpi.employees')}
               value={formatNumber(kpis.activeEmployees, language)}
               icon={Users}
-              iconClassName="bg-slate-100 text-slate-700"
             />
           </div>
 
-          <Card>
-            <CardContent className="flex flex-wrap items-center gap-2 p-4">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 mr-2">
-                {t('dashboard.quickActions')}
-              </span>
-              <Button size="sm" onClick={() => navigate('/sales/orders')}>
-                <Plus className="h-4 w-4" />
-                {t('dashboard.createSo')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => navigate('/purchasing/orders')}>
-                <Plus className="h-4 w-4" />
-                {t('dashboard.createPo')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => navigate('/inventory')}>
-                <Boxes className="h-4 w-4" />
-                {t('dashboard.adjustStock')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => navigate('/finance/journals')}>
-                <Plus className="h-4 w-4" />
-                {t('dashboard.createJournal')}
-              </Button>
+          <Card className="bg-ink-950 border-ink-800 text-white">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 mr-2">
+                  // {t('dashboard.quickActions')}
+                </span>
+                <Button size="sm" onClick={() => navigate('/sales/orders')}>
+                  <Plus className="h-4 w-4" />
+                  {t('dashboard.createSo')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-white/15 bg-white/[0.04] text-white hover:bg-white/10 hover:text-white hover:border-white/30"
+                  onClick={() => navigate('/purchasing/orders')}
+                >
+                  <Plus className="h-4 w-4" />
+                  {t('dashboard.createPo')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-white/15 bg-white/[0.04] text-white hover:bg-white/10 hover:text-white hover:border-white/30"
+                  onClick={() => navigate('/inventory')}
+                >
+                  <Boxes className="h-4 w-4" />
+                  {t('dashboard.adjustStock')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-white/15 bg-white/[0.04] text-white hover:bg-white/10 hover:text-white hover:border-white/30"
+                  onClick={() => navigate('/finance/journals')}
+                >
+                  <Plus className="h-4 w-4" />
+                  {t('dashboard.createJournal')}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
@@ -207,18 +218,18 @@ export default function DashboardPage() {
                     <AreaChart data={revenueExpenseSeries}>
                       <defs>
                         <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#2563EB" stopOpacity={0.22} />
-                          <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#1D4ED8" stopOpacity={0.18} />
+                          <stop offset="95%" stopColor="#1D4ED8" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#E11D48" stopOpacity={0.18} />
-                          <stop offset="95%" stopColor="#E11D48" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#C2410C" stopOpacity={0.16} />
+                          <stop offset="95%" stopColor="#C2410C" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748B' }} />
+                      <CartesianGrid strokeDasharray="2 4" stroke="#E2E0D8" />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'JetBrains Mono' }} />
                       <YAxis
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'JetBrains Mono' }}
                         tickFormatter={(val) =>
                           val >= 1_000_000 ? `${(val / 1_000_000).toFixed(0)}M` : val
                         }
@@ -226,16 +237,17 @@ export default function DashboardPage() {
                       <Tooltip
                         formatter={(val) => formatCurrency(val, language)}
                         contentStyle={{
-                          borderRadius: '8px',
-                          borderColor: '#E2E8F0',
+                          borderRadius: '6px',
+                          borderColor: '#E2E0D8',
                           fontSize: '12px',
+                          boxShadow: '0 4px 12px rgba(15,23,42,0.06)',
                         }}
                       />
                       <Area
                         type="monotone"
                         dataKey="revenue"
                         name={t('dashboard.charts.revenueSeries')}
-                        stroke="#2563EB"
+                        stroke="#1D4ED8"
                         strokeWidth={2}
                         fill="url(#revGrad)"
                       />
@@ -243,7 +255,7 @@ export default function DashboardPage() {
                         type="monotone"
                         dataKey="expense"
                         name={t('dashboard.charts.expenseSeries')}
-                        stroke="#E11D48"
+                        stroke="#C2410C"
                         strokeWidth={2}
                         fill="url(#expGrad)"
                       />
@@ -266,8 +278,8 @@ export default function DashboardPage() {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={salesCategorySeries} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis type="number" tick={{ fontSize: 11, fill: '#64748B' }} />
+                      <CartesianGrid strokeDasharray="2 4" stroke="#E2E0D8" />
+                      <XAxis type="number" tick={{ fontSize: 10, fill: '#64748B', fontFamily: 'JetBrains Mono' }} />
                       <YAxis
                         dataKey="category"
                         type="category"
@@ -277,12 +289,12 @@ export default function DashboardPage() {
                       <Tooltip
                         formatter={(val) => formatCurrency(val, language)}
                         contentStyle={{
-                          borderRadius: '8px',
-                          borderColor: '#E2E8F0',
+                          borderRadius: '6px',
+                          borderColor: '#E2E0D8',
                           fontSize: '12px',
                         }}
                       />
-                      <Bar dataKey="value" fill="#2563EB" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="value" fill="#0D1321" radius={[0, 3, 3, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}

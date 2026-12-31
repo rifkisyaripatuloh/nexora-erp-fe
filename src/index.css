@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222.2 47.4% 11.2%;
+    --background: 48 20% 95%;       /* #F4F3EF warm architectural paper */
+    --foreground: 222 25% 8%;       /* #0F131A deep obsidian ink */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 47.4% 11.2%;
+    --card-foreground: 222 25% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47.4% 11.2%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 222 25% 8%;
+    --primary: 224 76% 48%;         /* #1D4ED8 architectural cobalt */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 14% 91%;        /* warm stone secondary */
+    --secondary-foreground: 222 25% 12%;
+    --muted: 45 12% 91%;
+    --muted-foreground: 220 9% 42%;
+    --accent: 45 14% 90%;
+    --accent-foreground: 222 25% 10%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 44 12% 86%;           /* #DEDCD4 crisp hairline */
+    --input: 44 12% 83%;
+    --ring: 224 76% 48%;
+    --radius: 0.375rem;             /* sharp architectural corners */
   }
 
   * {
@@ -31,13 +31,137 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-canvas text-foreground font-sans;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Drafting Grid Patterns */
+.bg-drafting-dark {
+  background-color: #090d16;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-drafting-light {
+  background-color: #f4f3ef;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-dot-subtle {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Aesthetic Curtain Reveal for Preloader */
+.preloader-exit {
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition:
+    clip-path 0.72s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.5s ease 0.22s;
+}
+
+.preloader-active {
+  clip-path: inset(0 0 0% 0);
+  opacity: 1;
+}
+
+/* Crisp SVG Kinetic Flow */
+.flow-dash {
+  stroke-dasharray: 6 6;
+  animation: packet-flow 1.4s linear infinite;
+}
+
+.flow-dash-slow {
+  stroke-dasharray: 4 8;
+  animation: packet-flow 2.8s linear infinite;
+}
+
+/* Subtle Card Top Accent Line */
+.editorial-card {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: transparent;
+  transition: background-color 0.25s ease;
+}
+
+.editorial-card:hover {
+  border-color: #c8c5ba;
+}
+
+.editorial-card:hover::before {
+  background: #1d4ed8;
+}
+
+/* Subtle Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.48);
+}
+
+@keyframes fill-rail {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-fill-rail {
+  transform-origin: left center;
+  animation: fill-rail 3.4s linear forwards;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash,
+  .flow-dash-slow,
+  .animate-marquee,
+  .animate-scan-line,
+  .animate-pulse-ring,
+  .animate-float-subtle,
+  .animate-reveal-up,
+  .animate-reveal-scale,
+  .animate-bar-grow,
+  .animate-fill-rail {
+    animation: none !important;
+  }
+  .preloader-exit {
+    transition: opacity 0.2s ease !important;
+  }
 }
 
 @media print {

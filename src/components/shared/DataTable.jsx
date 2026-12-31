@@ -69,9 +69,9 @@ export function DataTable({
   const to = Math.min(page * limit, total);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div className="rounded-lg border border-hairline bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
       {(onSearchChange || toolbarExtra) && (
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-hairline p-4 sm:flex-row sm:items-center sm:justify-between">
           {onSearchChange ? (
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -172,7 +172,7 @@ export function DataTable({
       )}
 
       {!error && (onPageChange || onLimitChange) && (
-        <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-hairline bg-canvas/45 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
             <span>
               {t('common.showingRange', { from, to, total })}

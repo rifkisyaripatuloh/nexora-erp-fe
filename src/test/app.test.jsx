@@ -10,6 +10,8 @@ import { formatCurrency } from '@/lib/formatters';
 import { useUiStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import LoginPage from '@/features/auth/pages/LoginPage';
+import { ErpFlowShowcase } from '@/components/shared/ErpFlowShowcase';
+import { NexoraPreloader } from '@/components/shared/NexoraPreloader';
 
 function renderWithProviders(ui) {
   return render(
@@ -59,5 +61,20 @@ describe('NEXORA ERP Core', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Masuk ke Sistem' }));
     expect(await screen.findByText('Field ini wajib diisi')).toBeInTheDocument();
+  });
+
+  it('renders ErpFlowShowcase and allows switching animated stages', () => {
+    renderWithProviders(<ErpFlowShowcase />);
+    expect(screen.getAllByText('Data Master').length).toBeGreaterThan(0);
+    expect(screen.getByText('Satu Sumber Kebenaran Data')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Keuangan/i }));
+    expect(screen.getByText('Pembukuan Double-Entry Terkunci')).toBeInTheDocument();
+  });
+
+  it('renders NexoraPreloader with skip action', () => {
+    renderWithProviders(<NexoraPreloader duration={5000} />);
+    expect(screen.getByRole('status', { name: 'Loading NEXORA ERP' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lewati' })).toBeInTheDocument();
   });
 });
