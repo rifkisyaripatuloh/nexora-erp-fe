@@ -425,6 +425,7 @@ export function ErpFlowShowcase({ compact = false }) {
     if (soundEnabled) {
       playEmotionCue(scene.emotion);
       const started = speakScriptSegments({
+        sceneId: scene.id,
         segments,
         language,
         basePitch: speaker.basePitch,
